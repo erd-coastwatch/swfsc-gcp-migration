@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Shared VPC and the public ERDDAP load balancer – ERDDAP on Google Cloud</title>
+<title>Shared VPC and the Public ERDDAP Load Balancer – ERDDAP on Google Cloud</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -119,7 +119,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./gcp-setup.html">Deploy ERDDAP on GCP</a></li><li class="breadcrumb-item"><a href="./gcp-shared-vpc.html"><span class="chapter-title">Shared VPC and the public ERDDAP load balancer</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./gcp-setup.html">Deploy ERDDAP on GCP</a></li><li class="breadcrumb-item"><a href="./gcp-shared-vpc.html"><span class="chapter-title">Shared VPC and the Public ERDDAP Load Balancer</span></a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -189,7 +189,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./gcp-shared-vpc.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">Shared VPC and the public ERDDAP load balancer</span></a>
+  <a href="./gcp-shared-vpc.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">Shared VPC and the Public ERDDAP Load Balancer</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -895,27 +895,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#choose-a-deployment-path" id="toc-choose-a-deployment-path" class="nav-link active" data-scroll-target="#choose-a-deployment-path">Choose a deployment path</a></li>
-  <li><a href="#what-changed-at-swfsc" id="toc-what-changed-at-swfsc" class="nav-link" data-scroll-target="#what-changed-at-swfsc">What changed at SWFSC</a></li>
-  <li><a href="#ownership-and-prerequisites" id="toc-ownership-and-prerequisites" class="nav-link" data-scroll-target="#ownership-and-prerequisites">Ownership and prerequisites</a></li>
-  <li><a href="#start-fresh-on-shared-vpc" id="toc-start-fresh-on-shared-vpc" class="nav-link" data-scroll-target="#start-fresh-on-shared-vpc">Start fresh on Shared VPC</a></li>
-  <li><a href="#build-the-shared-frontend" id="toc-build-the-shared-frontend" class="nav-link" data-scroll-target="#build-the-shared-frontend">Build the shared frontend</a>
-  <ul class="collapse">
-  <li><a href="#route-hosts-and-paths" id="toc-route-hosts-and-paths" class="nav-link" data-scroll-target="#route-hosts-and-paths">Route hosts and paths</a></li>
-  <li><a href="#terraform-url-map-example" id="toc-terraform-url-map-example" class="nav-link" data-scroll-target="#terraform-url-map-example">Terraform URL-map example</a></li>
-  <li><a href="#https-and-akamai" id="toc-https-and-akamai" class="nav-link" data-scroll-target="#https-and-akamai">HTTPS and Akamai</a></li>
-  </ul></li>
-  <li><a href="#move-an-existing-vm" id="toc-move-an-existing-vm" class="nav-link" data-scroll-target="#move-an-existing-vm">Move an existing VM</a></li>
-  <li><a href="#verify-and-hand-off" id="toc-verify-and-hand-off" class="nav-link" data-scroll-target="#verify-and-hand-off">Verify and hand off</a></li>
+  <li><a href="#choose-the-network-and-load-balancer" id="toc-choose-the-network-and-load-balancer" class="nav-link active" data-scroll-target="#choose-the-network-and-load-balancer">1. Choose the Network and Load Balancer</a></li>
+  <li><a href="#prepare-shared-vpc-access" id="toc-prepare-shared-vpc-access" class="nav-link" data-scroll-target="#prepare-shared-vpc-access">2. Prepare Shared VPC Access</a></li>
+  <li><a href="#create-the-vm-on-the-shared-subnet" id="toc-create-the-vm-on-the-shared-subnet" class="nav-link" data-scroll-target="#create-the-vm-on-the-shared-subnet">3. Create the VM on the Shared Subnet</a></li>
+  <li><a href="#configure-backend-access" id="toc-configure-backend-access" class="nav-link" data-scroll-target="#configure-backend-access">4. Configure Backend Access</a></li>
+  <li><a href="#define-the-instance-group-and-backend" id="toc-define-the-instance-group-and-backend" class="nav-link" data-scroll-target="#define-the-instance-group-and-backend">5. Define the Instance Group and Backend</a></li>
+  <li><a href="#configure-https-and-url-routing" id="toc-configure-https-and-url-routing" class="nav-link" data-scroll-target="#configure-https-and-url-routing">6. Configure HTTPS and URL Routing</a></li>
+  <li><a href="#check-tls-and-client-ips" id="toc-check-tls-and-client-ips" class="nav-link" data-scroll-target="#check-tls-and-client-ips">7. Check TLS and Client IPs</a></li>
+  <li><a href="#move-an-existing-vm" id="toc-move-an-existing-vm" class="nav-link" data-scroll-target="#move-an-existing-vm">8. Move an Existing VM</a></li>
+  <li><a href="#validate-the-public-route" id="toc-validate-the-public-route" class="nav-link" data-scroll-target="#validate-the-public-route">9. Validate the Public Route</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./gcp-setup.html">Deploy ERDDAP on GCP</a></li><li class="breadcrumb-item"><a href="./gcp-shared-vpc.html"><span class="chapter-title">Shared VPC and the public ERDDAP load balancer</span></a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./gcp-setup.html">Deploy ERDDAP on GCP</a></li><li class="breadcrumb-item"><a href="./gcp-shared-vpc.html"><span class="chapter-title">Shared VPC and the Public ERDDAP Load Balancer</span></a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-title">Shared VPC and the public ERDDAP load balancer</span></h1>
+<h1 class="title"><span class="chapter-title">Shared VPC and the Public ERDDAP Load Balancer</span></h1>
 </div>
 
 
@@ -932,39 +929,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<section id="choose-a-deployment-path" class="level2">
-<h2 class="anchored" data-anchor-id="choose-a-deployment-path">Choose a deployment path</h2>
-<p>A new ERDDAP can start on an approved Shared VPC subnet. There is no need to create a separate VPC and move the VM later. The SWFSC deployment began on a project-local VPC and moved existing VMs into the organization’s Shared VPC.</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Starting point</th>
-<th>Recommended path</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>New deployment with Shared VPC available</td>
-<td>Create the VM on the approved host-project subnet from the start. Build or connect to the agreed load balancer.</td>
-</tr>
-<tr class="even">
-<td>Existing VM on a project-local VPC</td>
-<td>Prepare the Shared VPC, then move one VM at a time using the maintenance procedure below.</td>
-</tr>
-<tr class="odd">
-<td>Existing deployment that must remain private</td>
-<td>Keep an internal load balancer if its clients and security requirements call for one. Confirm the network design with the network owner.</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="what-changed-at-swfsc" class="level2">
-<h2 class="anchored" data-anchor-id="what-changed-at-swfsc">What changed at SWFSC</h2>
-<p>A GCP VPC is a private network in either design. A <strong>Shared VPC</strong> lets service projects use subnets owned by a host project. It changes network ownership and access management. The choice of an internal or external load balancer is a separate decision.</p>
+<p>This chapter shows how to place ERDDAP behind a global external Application Load Balancer using a Shared VPC. Follow the new-deployment steps when building a VM. If the VM already runs on a project-local network, use the migration steps to move it during a maintenance window.</p>
+<p>Complete <a href="./gcp-infrastructure.html">Cloud Infrastructure Setup</a> and <a href="./gcp-erddap-vm.html">ERDDAP VM Setup</a> for the VM, disks, and Terraform configuration. For a new deployment, select the Shared VPC subnet before creating the VM.</p>
+<section id="choose-the-network-and-load-balancer" class="level3">
+<h3 class="anchored" data-anchor-id="choose-the-network-and-load-balancer">1. Choose the Network and Load Balancer</h3>
+<p>A project-local VPC belongs to the project that uses it. A Shared VPC lets service projects use subnets managed in a host project. VMs can use internal IP addresses in either design.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -973,45 +942,41 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </colgroup>
 <thead>
 <tr class="header">
-<th></th>
-<th>Original SWFSC design</th>
-<th>New SWFSC design</th>
+<th>Component</th>
+<th>Project-local VPC</th>
+<th>Shared VPC</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Network</td>
-<td>Project-local VPC and subnet</td>
-<td>Organization Shared VPC, host-owned subnet</td>
+<td>Network and subnet</td>
+<td>Managed in the VM’s project</td>
+<td>Managed in the host project</td>
 </tr>
 <tr class="even">
 <td>VM address</td>
-<td>Internal address on the local subnet</td>
-<td>Internal address on the Shared VPC subnet</td>
+<td>Internal address from the local subnet</td>
+<td>Internal address from the shared subnet</td>
 </tr>
 <tr class="odd">
-<td>Entry point</td>
-<td>Regional internal managed Application Load Balancer</td>
-<td>Global external managed Application Load Balancer</td>
+<td>Network access</td>
+<td>Project network permissions</td>
+<td>Host-project subnet permissions and service-project permissions</td>
 </tr>
 <tr class="even">
-<td>Routing</td>
-<td>Existing internal frontends and backends</td>
-<td>One public frontend with host and path routing to separate backend services</td>
-</tr>
-<tr class="odd">
-<td>Network changes</td>
-<td>Project network configuration</td>
-<td>Host-project network and firewall changes coordinated with the network team</td>
+<td>Firewall rules</td>
+<td>Managed with the local network</td>
+<td>Managed in the host project</td>
 </tr>
 </tbody>
 </table>
-<p>SWFSC wanted the public ERDDAP URLs served through the organization’s shared network and a single public load-balancer entry point. The existing VMs already held datasets and configuration, so the team moved their network interfaces during maintenance windows and retained their disks. The new subnet assigned new internal IPs. The public URL routing and the network-team edge configuration were coordinated separately.</p>
-<p>This is a deployment pattern, not a requirement to use a public endpoint. A Shared VPC can also serve an internal load balancer, and a project-local VPC can support an external load balancer.</p>
+<p>The choice of load balancer is separate from the choice of VPC. Use an internal load balancer for an internal-only service. The public design in this chapter uses a global external load balancer to terminate HTTPS and route requests to private VM addresses.</p>
+<p>SWFSC moved existing ERDDAP VMs from a project-local network to the organization’s Shared VPC to serve the public URLs through one shared frontend. For a new installation, create the VM on the Shared VPC subnet from the start.</p>
 </section>
-<section id="ownership-and-prerequisites" class="level2">
-<h2 class="anchored" data-anchor-id="ownership-and-prerequisites">Ownership and prerequisites</h2>
-<p>Agree with the network team on the host project, VPC, region, subnet, address capacity, IAM and firewall ownership. The service project must be attached to the host project and the deployer must have permission to use the subnet, commonly <code>roles/compute.networkUser</code> on the subnet or host project. Confirm the required service agents and organization policies with the host administrator.</p>
+<section id="prepare-shared-vpc-access" class="level3">
+<h3 class="anchored" data-anchor-id="prepare-shared-vpc-access">2. Prepare Shared VPC Access</h3>
+<p>Ask the network team for the host project ID, VPC name, subnet name, region, and available address range. Confirm that the service project is attached to the host project and that the deployer and required service identities can use the subnet. The host administrator can grant <code>roles/compute.networkUser</code> at the subnet or host-project level as appropriate.</p>
+<p>Record which team manages each component.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -1026,222 +991,268 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td>Shared VPC, subnet, VPC firewall rules</td>
-<td>Host-project network team</td>
+<td>Network team</td>
 </tr>
 <tr class="even">
-<td>ERDDAP VMs, disks, instance groups, backend services</td>
-<td>ERDDAP service project</td>
+<td>ERDDAP VM, disks, instance group, backend service</td>
+<td>ERDDAP infrastructure team</td>
 </tr>
 <tr class="odd">
-<td>Global frontend, URL map, TLS configuration</td>
-<td>Load-balancer owner, coordinated with network team</td>
+<td>Load-balancer frontend, URL map, certificate</td>
+<td>Load-balancer owner</td>
 </tr>
 <tr class="even">
-<td>Public DNS, Akamai properties, origin certificates</td>
-<td>DNS and edge/network teams as agreed</td>
-</tr>
-<tr class="odd">
-<td>VM firewall, Tomcat, ERDDAP settings</td>
-<td>ERDDAP operators</td>
+<td>Public DNS and any Akamai configuration</td>
+<td>DNS and edge teams</td>
 </tr>
 </tbody>
 </table>
-<p>Record actual ownership and Terraform state for each resource. Obtain a host firewall rule for the required backend ports and matching VM tags. If the VM uses UFW, allow the same approved sources locally. IAP SSH and other integrations need their own rules.</p>
+<p>Confirm ownership before adding resources to Terraform. Reference shared resources by their IDs when another configuration manages them.</p>
 </section>
-<section id="start-fresh-on-shared-vpc" class="level2">
-<h2 class="anchored" data-anchor-id="start-fresh-on-shared-vpc">Start fresh on Shared VPC</h2>
-<p>In the VM resource, set the host-project subnet explicitly. Replace the placeholders with values provided by the network team.</p>
-<pre class="hcl"><code>network_interface {
-  subnetwork         = "projects/HOST_PROJECT/regions/REGION/subnetworks/SUBNET"
-  subnetwork_project = "HOST_PROJECT"
-  nic_type           = "GVNIC"
-}</code></pre>
-<p>Use the VM and disk setup in <a href="./gcp-erddap-vm.html">ERDDAP VM Setup</a>. Confirm the machine type supports the selected NIC. Keep the VM without an external IP unless there is a separately approved need. Verify ERDDAP locally before adding the backend.</p>
+<section id="create-the-vm-on-the-shared-subnet" class="level3">
+<h3 class="anchored" data-anchor-id="create-the-vm-on-the-shared-subnet">3. Create the VM on the Shared Subnet</h3>
+<p>In the VM resource from <a href="./gcp-infrastructure.html">Cloud Infrastructure Setup</a>, replace the network interface with the following block. Set the variables to the values provided by the network team.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode terraform code-with-copy"><code class="sourceCode terraform"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>network_interface {</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  subnetwork         <span class="op">=</span> <span class="st">"projects/</span><span class="ss">${</span><span class="va">var.host_project_id</span><span class="ss">}</span><span class="st">/regions/</span><span class="ss">${</span><span class="va">var.region</span><span class="ss">}</span><span class="st">/subnetworks/</span><span class="ss">${</span><span class="va">var.subnet_name</span><span class="ss">}</span><span class="st">"</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  subnetwork_project <span class="op">=</span> <span class="va">var</span>.host_project_id</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  nic_type           <span class="op">=</span> <span class="st">"GVNIC"</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Add the corresponding inputs to <code>variables.tf</code> if they are not already defined.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode terraform code-with-copy"><code class="sourceCode terraform"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">variable</span> <span class="st">"host_project_id"</span> {</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  type <span class="op">=</span> <span class="dt">string</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="kw">variable</span> <span class="st">"subnet_name"</span> {</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  type <span class="op">=</span> <span class="dt">string</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Use the region and zone selected in the infrastructure chapter. Confirm the machine type supports the chosen network interface. Leave the VM without an external IP for this design.</p>
+<p>Initialize and review the configuration from the Terraform directory.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">terraform</span> init</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">terraform</span> validate</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">terraform</span> plan</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>For a new VM, confirm the plan creates it on the intended subnet. Apply the reviewed plan using the procedure in <a href="./gcp-infrastructure.html">Cloud Infrastructure Setup</a>. Install and test ERDDAP locally before adding the load balancer.</p>
+<p>Check the VM’s network from Cloud Shell.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gcloud</span> compute instances describe YOUR_VM_NAME <span class="dt">\</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span><span class="op">=</span>YOUR_SERVICE_PROJECT <span class="at">--zone</span><span class="op">=</span>YOUR_ZONE <span class="dt">\</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--format</span><span class="op">=</span><span class="st">'yaml(status,networkInterfaces,tags.items)'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Confirm that the subnet belongs to the host project and that the VM has an internal IP from the approved range.</p>
 </section>
-<section id="build-the-shared-frontend" class="level2">
-<h2 class="anchored" data-anchor-id="build-the-shared-frontend">Build the shared frontend</h2>
-<p>Create one unmanaged instance group per ERDDAP VM or independently routed pool. A single backend service can distribute requests among equivalent replicas. Distinct catalogs need separate backend services so URL routing selects the intended service. Named ports belong to the instance group.</p>
-<p>The following Terraform fragments illustrate the service-project resources. They assume the VM already exists and is defined as <code>google_compute_instance.erddap</code> in the same configuration. Substitute your resource references and variables. The group must contain VMs on the compatible network and in the selected zone.</p>
-<pre class="hcl"><code>resource "google_compute_instance_group" "erddap" {
-  name      = "erddap-group"
-  project   = var.project_id
-  zone      = var.zone
-  network   = "projects/HOST_PROJECT/global/networks/NETWORK"
-  instances = [google_compute_instance.erddap.self_link]
-
-  named_port {
-    name = "erddap"
-    port = 8080
-  }
-}
-
-resource "google_compute_health_check" "erddap" {
-  name    = "erddap-health"
-  project = var.project_id
-
-  http_health_check {
-    port         = 8080
-    request_path = "/erddap/status.html"
-  }
-}
-
-resource "google_compute_backend_service" "erddap" {
-  name                  = "erddap-backend"
-  project               = var.project_id
-  load_balancing_scheme = "EXTERNAL_MANAGED"
-  protocol              = "HTTP"
-  port_name             = "erddap"
-  timeout_sec           = 120
-  health_checks         = [google_compute_health_check.erddap.id]
-
-  backend {
-    group           = google_compute_instance_group.erddap.self_link
-    balancing_mode  = "UTILIZATION"
-    capacity_scaler = 1.0
-  }
-}</code></pre>
-<p>For a global external Application Load Balancer with IPv4 VM instance-group backends, Google documents GFE and health-check sources <code>35.191.0.0/16</code> and <code>130.211.0.0/22</code>. Allow only the required backend ports from these ranges in the host VPC and in UFW if enabled. A regional managed load balancer also needs its regional proxy-only subnet allowed. Check the current <a href="https://docs.cloud.google.com/load-balancing/docs/firewall-rules">Google firewall guidance</a> for the selected type and address family.</p>
-<p>Add the global IP, URL map, HTTPS target proxy and forwarding rule through the load-balancer owner’s Terraform. The HTTPS proxy needs an appropriate certificate before it can serve a valid TLS connection. HTTP can use a separate port 80 forwarding rule, optionally configured to redirect to HTTPS. See <a href="https://docs.cloud.google.com/load-balancing/docs/https/set-up-global-ext-https-shared-vpc">Google’s Shared VPC load-balancer setup</a>.</p>
-<section id="route-hosts-and-paths" class="level3">
-<h3 class="anchored" data-anchor-id="route-hosts-and-paths">Route hosts and paths</h3>
-<p>SWFSC uses the following intended routing. The same hostname can have more than one path, and all three hostnames can share one frontend IP.</p>
+<section id="configure-backend-access" class="level3">
+<h3 class="anchored" data-anchor-id="configure-backend-access">4. Configure Backend Access</h3>
+<p>For a global external Application Load Balancer with IPv4 VM instance-group backends, arrange firewall access from <code>35.191.0.0/16</code> and <code>130.211.0.0/22</code> to the required backend ports. ERDDAP normally listens on TCP 8080. Add TCP 80 only if Apache also serves a backend.</p>
+<p>Ask the network team to create or confirm the host-project firewall rules. Match the VM’s network tags to the rule targets. For example, a rule targeting <code>allow-port-8080</code> requires that tag on the VM. A tag alone does not grant access.</p>
+<p>If UFW is active, allow the same sources on the VM. Run these commands <strong>on the ERDDAP VM</strong>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ufw status</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ufw allow proto tcp from 35.191.0.0/16 to any port 8080</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ufw allow proto tcp from 130.211.0.0/22 to any port 8080</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ufw status numbered</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>For a regional managed load balancer, also allow its proxy-only subnet as described in <a href="./gcp-erddap-vm.html">ERDDAP VM Setup</a>. Check <a href="https://docs.cloud.google.com/load-balancing/docs/firewall-rules">Google’s firewall guidance</a> for the load-balancer type and backend address family you use.</p>
+</section>
+<section id="define-the-instance-group-and-backend" class="level3">
+<h3 class="anchored" data-anchor-id="define-the-instance-group-and-backend">5. Define the Instance Group and Backend</h3>
+<p>Create an unmanaged instance group for each independently routed ERDDAP service. Equivalent replicas can share a group. Separate catalogs should use separate backend services so the URL map can select the correct service.</p>
+<p>The following example assumes the VM is defined as <code>google_compute_instance.erddap</code>. Add these resources to <code>shared_erddap_public_lb.tf</code>. Replace resource references to match your configuration.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode terraform code-with-copy"><code class="sourceCode terraform"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">resource</span> <span class="st">"google_compute_instance_group"</span> <span class="st">"erddap"</span> {</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  name      <span class="op">=</span> <span class="st">"erddap-group"</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  project   <span class="op">=</span> <span class="va">var</span>.project_id</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  zone      <span class="op">=</span> <span class="va">var</span>.zone</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  network   <span class="op">=</span> <span class="st">"projects/</span><span class="ss">${</span><span class="va">var.host_project_id</span><span class="ss">}</span><span class="st">/global/networks/YOUR_NETWORK"</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  instances <span class="op">=</span> [google_compute_instance.erddap.self_link]</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  named_port {</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    name <span class="op">=</span> <span class="st">"erddap"</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    port <span class="op">=</span> <span class="dv">8080</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="kw">resource</span> <span class="st">"google_compute_health_check"</span> <span class="st">"erddap"</span> {</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>  name    <span class="op">=</span> <span class="st">"erddap-health"</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  project <span class="op">=</span> <span class="va">var</span>.project_id</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  http_health_check {</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    port         <span class="op">=</span> <span class="dv">8080</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    request_path <span class="op">=</span> <span class="st">"/erddap/status.html"</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a><span class="kw">resource</span> <span class="st">"google_compute_backend_service"</span> <span class="st">"erddap"</span> {</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>  name                  <span class="op">=</span> <span class="st">"erddap-backend"</span></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>  project               <span class="op">=</span> <span class="va">var</span>.project_id</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>  load_balancing_scheme <span class="op">=</span> <span class="st">"EXTERNAL_MANAGED"</span></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>  protocol              <span class="op">=</span> <span class="st">"HTTP"</span></span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>  port_name             <span class="op">=</span> <span class="st">"erddap"</span></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>  timeout_sec           <span class="op">=</span> <span class="dv">120</span></span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>  health_checks         <span class="op">=</span> [google_compute_health_check.erddap.id]</span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>  <span class="kw">backend</span> {</span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>    group           <span class="op">=</span> google_compute_instance_group.erddap.self_link</span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>    balancing_mode  <span class="op">=</span> <span class="st">"UTILIZATION"</span></span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>    capacity_scaler <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Replace <code>YOUR_NETWORK</code> with the host VPC name. The named port connects the backend service to the group’s port 8080. The health check requests the status page directly from the VM.</p>
+<p>Review the plan before applying. Once the backend exists, check its health from Cloud Shell.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gcloud</span> compute backend-services get-health YOUR_BACKEND_NAME <span class="dt">\</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span><span class="op">=</span>YOUR_SERVICE_PROJECT <span class="at">--global</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Look for <code>HEALTHY</code>. If the backend is unhealthy, check the local status page, the group’s named port, the health-check path, and both firewall layers.</p>
+</section>
+<section id="configure-https-and-url-routing" class="level3">
+<h3 class="anchored" data-anchor-id="configure-https-and-url-routing">6. Configure HTTPS and URL Routing</h3>
+<p>Create a global address, URL map, HTTPS target proxy, and forwarding rule in the load-balancer owner’s configuration. Use a certificate that covers the public hostnames. Coordinate certificate issuance and renewal with the network team before enabling the public route.</p>
+<p>The following example uses the backend from Step 5 and an existing Compute Engine SSL certificate ID supplied as <code>var.ssl_certificate_id</code>. If your team uses Certificate Manager, follow its certificate-map configuration instead.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode terraform code-with-copy"><code class="sourceCode terraform"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">resource</span> <span class="st">"google_compute_global_address"</span> <span class="st">"erddap"</span> {</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  name    <span class="op">=</span> <span class="st">"erddap-public-ip"</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  project <span class="op">=</span> <span class="va">var</span>.project_id</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="kw">resource</span> <span class="st">"google_compute_url_map"</span> <span class="st">"erddap"</span> {</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  name            <span class="op">=</span> <span class="st">"erddap-url-map"</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  project         <span class="op">=</span> <span class="va">var</span>.project_id</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  default_service <span class="op">=</span> google_compute_backend_service.erddap.id</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="kw">resource</span> <span class="st">"google_compute_target_https_proxy"</span> <span class="st">"erddap"</span> {</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  name             <span class="op">=</span> <span class="st">"erddap-https-proxy"</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  project          <span class="op">=</span> <span class="va">var</span>.project_id</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>  url_map          <span class="op">=</span> google_compute_url_map.erddap.id</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>  ssl_certificates <span class="op">=</span> [<span class="va">var</span>.ssl_certificate_id]</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="kw">resource</span> <span class="st">"google_compute_global_forwarding_rule"</span> <span class="st">"erddap_https"</span> {</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>  name                  <span class="op">=</span> <span class="st">"erddap-https-frontend"</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>  project               <span class="op">=</span> <span class="va">var</span>.project_id</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>  ip_protocol           <span class="op">=</span> <span class="st">"TCP"</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>  port_range            <span class="op">=</span> <span class="st">"443"</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>  load_balancing_scheme <span class="op">=</span> <span class="st">"EXTERNAL_MANAGED"</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>  target                <span class="op">=</span> google_compute_target_https_proxy.erddap.id</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>  ip_address            <span class="op">=</span> google_compute_global_address.erddap.id</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This example sends requests to one ERDDAP backend. For multiple services, add a backend for each service and use host rules and path matchers to select it.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
-<th>Host</th>
-<th>Public path</th>
-<th>Backend</th>
+<th>Example hostname</th>
+<th>Path</th>
+<th>Service</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>upwell.pfeg.noaa.gov</code></td>
+<td><code>upwell.example.org</code></td>
 <td><code>/erddap/</code></td>
-<td><code>erd-upwell</code></td>
+<td>Upwell</td>
 </tr>
 <tr class="even">
-<td><code>coastwatch.pfeg.noaa.gov</code></td>
+<td><code>coastwatch.example.org</code></td>
 <td><code>/erddap/</code></td>
-<td><code>erd-erddap</code></td>
+<td>Main ERDDAP</td>
 </tr>
 <tr class="odd">
-<td><code>coastwatch.pfeg.noaa.gov</code></td>
+<td><code>coastwatch.example.org</code></td>
 <td><code>/wcn/erddap/</code></td>
-<td><code>edge-erddap</code></td>
+<td>WCN</td>
 </tr>
 <tr class="even">
-<td><code>oceanview.pfeg.noaa.gov</code></td>
+<td><code>oceanview.example.org</code></td>
 <td><code>/erddap/</code></td>
-<td><code>oceanview-erddap</code></td>
+<td>Oceanview</td>
 </tr>
 </tbody>
 </table>
-<p>Use URL-map host rules and path matchers for this design. The WCN route rewrites <code>/wcn/erddap/</code> to the backend’s <code>/erddap/</code> and needs compatible public URL generation for links, assets and downloads. Test both the bare path and nested paths. Configure a deliberate default for unmatched hosts and paths. An Apache website or redirect can use a separate backend service on port 80 with its own health check. Preserve the website’s intended redirects and test them separately.</p>
+<p>For example, add the following host rule and path matcher inside the URL map when the corresponding backend services exist. Replace the backend references with those in your configuration.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode terraform code-with-copy"><code class="sourceCode terraform"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>host_rule {</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  hosts        <span class="op">=</span> [<span class="st">"coastwatch.example.org"</span>]</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  path_matcher <span class="op">=</span> <span class="st">"coastwatch"</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>path_matcher {</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  name            <span class="op">=</span> <span class="st">"coastwatch"</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  default_service <span class="op">=</span> google_compute_backend_service.erd.id</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  path_rule {</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    paths   <span class="op">=</span> [<span class="st">"/wcn/erddap"</span>, <span class="st">"/wcn/erddap/*"</span>]</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    service <span class="op">=</span> google_compute_backend_service.edge.id</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    route_action {</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>      url_rewrite {</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>        path_prefix_rewrite <span class="op">=</span> <span class="st">"/erddap/"</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The WCN rule forwards the matching path to the edge service under <code>/erddap/</code>. Configure public URL generation so links retain <code>/wcn</code>. Test the bare path, nested pages, and query strings. For an Apache website redirect, see <a href="./gcp-website-redirect.html">Optional Website Redirect with Apache</a>.</p>
 </section>
-<section id="terraform-url-map-example" class="level3">
-<h3 class="anchored" data-anchor-id="terraform-url-map-example">Terraform URL-map example</h3>
-<p>This fragment expects backend IDs supplied as variables. The Apache backend is optional and serves website redirects for non-ERDDAP paths. Set a different default if your organization requires unknown hostnames to be rejected or handled elsewhere.</p>
-<pre class="hcl"><code>resource "google_compute_url_map" "shared" {
-  name            = "shared-erddap-url-map"
-  project         = var.project_id
-  default_service = var.website_backend_id
-
-  host_rule {
-    hosts        = ["upwell.example.org"]
-    path_matcher = "upwell"
-  }
-
-  host_rule {
-    hosts        = ["coastwatch.example.org"]
-    path_matcher = "coastwatch"
-  }
-
-  host_rule {
-    hosts        = ["oceanview.example.org"]
-    path_matcher = "oceanview"
-  }
-
-  path_matcher {
-    name            = "upwell"
-    default_service = var.upwell_backend_id
-  }
-
-  path_matcher {
-    name            = "coastwatch"
-    default_service = var.coastwatch_website_backend_id
-
-    path_rule {
-      paths   = ["/erddap", "/erddap/*"]
-      service = var.erd_backend_id
-    }
-
-    path_rule {
-      paths   = ["/wcn/erddap", "/wcn/erddap/*"]
-      service = var.edge_backend_id
-
-      route_action {
-        url_rewrite {
-          path_prefix_rewrite = "/erddap/"
-        }
-      }
-    }
-  }
-
-  path_matcher {
-    name            = "oceanview"
-    default_service = var.oceanview_website_backend_id
-
-    path_rule {
-      paths   = ["/erddap", "/erddap/*"]
-      service = var.oceanview_backend_id
-    }
-  }
-}</code></pre>
-<p>If the WCN backend receives rewritten requests, ensure its generated public links retain the <code>/wcn</code> prefix. Test navigation, dataset URLs and query strings. A forwarded-prefix header alone does not guarantee that the application uses it.</p>
+<section id="check-tls-and-client-ips" class="level3">
+<h3 class="anchored" data-anchor-id="check-tls-and-client-ips">7. Check TLS and Client IPs</h3>
+<p>Check the certificate and HTTPS proxy before testing the public route. For a Compute Engine managed certificate, inspect its status with:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gcloud</span> compute ssl-certificates describe YOUR_CERTIFICATE_NAME <span class="dt">\</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span><span class="op">=</span>YOUR_SERVICE_PROJECT <span class="at">--global</span> <span class="dt">\</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--format</span><span class="op">=</span><span class="st">'yaml(managed,expireTime)'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Confirm the certificate covers the intended hostname and is active. If an edge provider such as Akamai fronts the load balancer, coordinate the origin hostname, TLS validation, and certificate provisioning method with the edge team. Google documents <a href="https://docs.cloud.google.com/certificate-manager/docs/deploy-google-managed-dns-auth">DNS authorization for managed certificates</a> for deployments that need it.</p>
+<p>ERDDAP uses client IPs for request limits. When an edge provider is present, configure the trusted proxy chain so ERDDAP receives the original client IP. Restrict origin access to approved sources and verify the client address in the ERDDAP log. A Google load-balancer client-IP header can identify the edge proxy when that proxy connects to Google.</p>
+<p>Use Cloud Armor when the network design calls for source restrictions or IP blocking. Attach the policy to each intended backend service and confirm its rules with the network team. See <a href="./gcp-erddap-vm.html">ERDDAP VM Setup</a> for Tomcat’s forwarded-header configuration.</p>
 </section>
-<section id="https-and-akamai" class="level3">
-<h3 class="anchored" data-anchor-id="https-and-akamai">HTTPS and Akamai</h3>
-<p>The TLS certificate covers hostnames, including the three above. Paths do not require separate certificates. If Akamai fronts the Google load balancer, its public edge certificate and the origin certificate are separate TLS connections. Coordinate the origin hostname, SNI, certificate validation and certificate issuance with the network team.</p>
-<p>The SWFSC Google-managed certificate was still provisioning with <code>FAILED_NOT_VISIBLE</code> while public DNS did not resolve directly to the load balancer. For an Akamai-fronted origin, discuss a supported certificate provisioning method, such as Certificate Manager DNS authorization with a certificate map or an approved self-managed certificate. Confirm the actual certificate and proxy configuration before testing. See <a href="https://docs.cloud.google.com/load-balancing/docs/ssl-certificates">Google’s certificate guidance</a>.</p>
-<p>For heavy ERDDAP use, validate the actual client IP in application logs through the complete production path. Akamai’s trusted client-IP header, Google’s forwarded headers and Tomcat’s trusted-proxy configuration must agree. Google’s <code>{client_ip_address}</code> represents the client connecting to Google, which can be an Akamai edge. Overwriting the original client header with that value can defeat per-client ERDDAP limits. Trust forwarded headers only from approved proxies and prevent direct origin access from bypassing the edge. Cloud Armor policies attach to individual backend services, including Apache backends if used. Verify the policy and trusted source ranges on every intended backend.</p>
+<section id="move-an-existing-vm" class="level3">
+<h3 class="anchored" data-anchor-id="move-an-existing-vm">8. Move an Existing VM</h3>
+<p>Skip this step for a new VM created on the Shared VPC subnet. For an existing deployment, move one VM at a time during an agreed maintenance window.</p>
+<section id="record-the-current-configuration" class="level4">
+<h4 class="anchored" data-anchor-id="record-the-current-configuration">8.1 Record the current configuration</h4>
+<p>From Cloud Shell, record the VM’s subnet, internal IP, disks, and tags.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gcloud</span> compute instances describe YOUR_VM_NAME <span class="dt">\</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span><span class="op">=</span>YOUR_SERVICE_PROJECT <span class="at">--zone</span><span class="op">=</span>YOUR_ZONE <span class="dt">\</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--format</span><span class="op">=</span><span class="st">'yaml(status,networkInterfaces,disks,tags.items)'</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="ex">gcloud</span> compute instance-groups unmanaged list-instances YOUR_OLD_GROUP <span class="dt">\</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span><span class="op">=</span>YOUR_SERVICE_PROJECT <span class="at">--zone</span><span class="op">=</span>YOUR_ZONE</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Check the backend services and any network endpoint groups (NEGs) that use the VM. Confirm backups and identify integrations that depend on its IP. See <a href="./gcp-migration-recovery.html">Go-Live Checklist and Recovery Basics</a> for recovery preparation.</p>
+</section>
+<section id="remove-the-old-membership-and-stop-the-vm" class="level4">
+<h4 class="anchored" data-anchor-id="remove-the-old-membership-and-stop-the-vm">8.2 Remove the old membership and stop the VM</h4>
+<p>Drain or stop traffic as agreed with the service owner. For an unmanaged group maintained through the command line, remove the VM and stop it.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gcloud</span> compute instance-groups unmanaged remove-instances YOUR_OLD_GROUP <span class="dt">\</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span><span class="op">=</span>YOUR_SERVICE_PROJECT <span class="at">--zone</span><span class="op">=</span>YOUR_ZONE <span class="dt">\</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--instances</span><span class="op">=</span>YOUR_VM_NAME</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="ex">gcloud</span> compute instances stop YOUR_VM_NAME <span class="dt">\</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span><span class="op">=</span>YOUR_SERVICE_PROJECT <span class="at">--zone</span><span class="op">=</span>YOUR_ZONE</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Remove incompatible NEG membership through its owning configuration before changing the network. If Terraform manages group membership, update that configuration instead. For a managed instance group, use the group’s approved migration procedure.</p>
+</section>
+<section id="update-the-subnet-and-start-the-vm" class="level4">
+<h4 class="anchored" data-anchor-id="update-the-subnet-and-start-the-vm">8.3 Update the subnet and start the VM</h4>
+<p>Update the VM’s Terraform network interface using the block in Step 3. Review the plan for changes to the VM and disks. Stop and review any proposed replacement before applying. Apply the approved change using the procedure in <a href="./gcp-infrastructure.html">Cloud Infrastructure Setup</a>.</p>
+<p>Start the VM and record its new address.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gcloud</span> compute instances start YOUR_VM_NAME <span class="dt">\</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span><span class="op">=</span>YOUR_SERVICE_PROJECT <span class="at">--zone</span><span class="op">=</span>YOUR_ZONE</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="ex">gcloud</span> compute instances describe YOUR_VM_NAME <span class="dt">\</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span><span class="op">=</span>YOUR_SERVICE_PROJECT <span class="at">--zone</span><span class="op">=</span>YOUR_ZONE <span class="dt">\</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--format</span><span class="op">=</span><span class="st">'yaml(status,networkInterfaces,tags.items)'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>On the VM, check the disk mounts and the local ERDDAP status page. Check Apache if the VM also serves a website.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">lsblk</span> <span class="at">-o</span> NAME,SIZE,FSTYPE,MOUNTPOINTS</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsS</span> <span class="at">-o</span> /dev/null <span class="at">-w</span> <span class="st">'HTTP %{http_code}\n'</span> <span class="dt">\</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  http://127.0.0.1:8080/erddap/status.html</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="attach-the-new-backend" class="level4">
+<h4 class="anchored" data-anchor-id="attach-the-new-backend">8.4 Attach the new backend</h4>
+<p>Add the VM to its destination group using the configuration that owns membership. For an unmanaged group maintained through the command line, run</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gcloud</span> compute instance-groups unmanaged add-instances YOUR_NEW_GROUP <span class="dt">\</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span><span class="op">=</span>YOUR_SERVICE_PROJECT <span class="at">--zone</span><span class="op">=</span>YOUR_ZONE <span class="dt">\</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--instances</span><span class="op">=</span>YOUR_VM_NAME</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Check backend health using the command in Step 5. Verify firewall access and update integrations that use the old IP. Continue to Step 9 to test the public route.</p>
+<p>For rollback, remove incompatible destination memberships before restoring the previous network configuration. Confirm the old route works before returning traffic. The previous internal IP may no longer be available.</p>
 </section>
 </section>
-<section id="move-an-existing-vm" class="level2">
-<h2 class="anchored" data-anchor-id="move-an-existing-vm">Move an existing VM</h2>
-<ol type="1">
-<li>Record the current subnet, IP, disks, tags, service account, instance-group and NEG membership, load-balancer routes, DNS, mounts, and integrations. Confirm backups and recovery access.</li>
-<li>Prepare the host subnet, firewall rules, destination group and backend. Identify old traffic paths that will be interrupted. Coordinate the maintenance window and rollback with their owners.</li>
-<li>Drain or stop traffic as agreed. Remove the VM from incompatible unmanaged instance groups and NEGs before changing its network. Inspect managed groups separately and use their approved procedure.</li>
-<li>Stop the VM if required. Update its Terraform subnet and host-project setting, preserving disks. Review the plan for an in-place change. Stop if it proposes replacement or unrelated changes. Apply only the reviewed changes, then start the VM.</li>
-<li>Record the new IP and subnet. Verify mounts, Tomcat, ERDDAP and Apache if used. Add the VM to its destination group and check backend health. Update any IP-dependent integrations and verify network firewall and UFW rules.</li>
-<li>Test the intended host and path against the new entry point. Check a real dataset request, generated links and client IP in ERDDAP logs. Verify the full HTTPS and Akamai path with the edge team before cutover.</li>
-<li>If rollback is needed, remove incompatible destination memberships, restore the previous subnet and configuration through the approved procedure, and verify the old path. The old internal IP may not be available. Retain old resources until service owners approve retirement.</li>
-</ol>
-</section>
-<section id="verify-and-hand-off" class="level2">
-<h2 class="anchored" data-anchor-id="verify-and-hand-off">Verify and hand off</h2>
-<p>For an authorized pre-cutover test, use the load balancer IP with the intended hostname. This preserves the HTTP host and TLS SNI. The origin must already have a valid certificate and allow the test source. A Cloud Armor allowlist restricted to Akamai will block a direct laptop test.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">--resolve</span> coastwatch.example.org:443:LB_IP <span class="dt">\</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-fsS</span> <span class="at">-o</span> /dev/null <span class="at">-w</span> <span class="st">'HTTP %{http_code}\n'</span> <span class="dt">\</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  https://coastwatch.example.org/erddap/status.html</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">--resolve</span> coastwatch.example.org:443:LB_IP <span class="dt">\</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">-fsS</span> <span class="at">-o</span> /dev/null <span class="at">-w</span> <span class="st">'HTTP %{http_code}\n'</span> <span class="dt">\</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  https://coastwatch.example.org/wcn/erddap/index.html</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>When Akamai is in front, use the edge team’s staging instructions for an end-to-end test. A direct-origin test cannot establish that Akamai forwarding or client-IP preservation works.</p>
-<p>For the SWFSC global backend pattern, these read-only checks show the current configuration. Replace the placeholders before running them.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gcloud</span> compute instances describe VM_NAME <span class="dt">\</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span><span class="op">=</span>SERVICE_PROJECT <span class="at">--zone</span><span class="op">=</span>ZONE <span class="dt">\</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--format</span><span class="op">=</span><span class="st">'yaml(status,networkInterfaces,tags.items)'</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="ex">gcloud</span> compute backend-services get-health BACKEND_NAME <span class="dt">\</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span><span class="op">=</span>SERVICE_PROJECT <span class="at">--global</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="ex">gcloud</span> compute backend-services describe BACKEND_NAME <span class="dt">\</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span><span class="op">=</span>SERVICE_PROJECT <span class="at">--global</span> <span class="dt">\</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">--format</span><span class="op">=</span><span class="st">'yaml(name,securityPolicy,customRequestHeaders,backends)'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>A healthy backend confirms the probe can reach the service. Test the public hostname and a real dataset through the intended edge route separately. Health probes can log <code>unknownIPAddress</code>; compare a user request with the client’s public IP in ERDDAP logs. Record the result for each backend and confirm who owns DNS, certificate renewal and incident response.</p>
-<p>For site redirects, see <a href="./gcp-website-redirect.html">Optional Website Redirect with Apache</a>. For recovery, see <a href="./gcp-migration-recovery.html">Go-Live Checklist and Recovery Basics</a>.</p>
+<section id="validate-the-public-route" class="level3">
+<h3 class="anchored" data-anchor-id="validate-the-public-route">9. Validate the Public Route</h3>
+<p>When the certificate and backend are ready, test the intended hostname. For an authorized direct-origin test, use the load-balancer IP while retaining the hostname for TLS and HTTP.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">--resolve</span> YOUR_HOSTNAME:443:YOUR_LB_IP <span class="dt">\</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-fsS</span> <span class="at">-o</span> /dev/null <span class="at">-w</span> <span class="st">'HTTP %{http_code}\n'</span> <span class="dt">\</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  https://YOUR_HOSTNAME/erddap/status.html</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A source allowlist may restrict direct tests to approved addresses. If Akamai is in front, use the edge team’s staging procedure to test the complete route.</p>
+<p>Open the ERDDAP index and a dataset page. Confirm that links use the public hostname and correct path prefix. Make a data request and check the ERDDAP log for the client IP. Record the backend health, VM IP, and test results before handing the route to the network team.</p>
+<p>For launch and recovery checks, continue to <a href="./gcp-migration-recovery.html">Go-Live Checklist and Recovery Basics</a>.</p>
 
 
 </section>

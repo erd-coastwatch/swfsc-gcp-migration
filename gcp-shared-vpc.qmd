@@ -1,73 +1,118 @@
 ---
-title: "Shared VPC and the public ERDDAP load balancer"
+title: "Shared VPC and the Public ERDDAP Load Balancer"
 ---
 
-## Choose a deployment path
+This chapter shows how to place ERDDAP behind a global external Application Load Balancer using a Shared VPC. Follow the new-deployment steps when building a VM. If the VM already runs on a project-local network, use the migration steps to move it during a maintenance window.
 
-A new ERDDAP can start on an approved Shared VPC subnet. There is no need to create a separate VPC and move the VM later. The SWFSC deployment began on a project-local VPC and moved existing VMs into the organization's Shared VPC.
+Complete [Cloud Infrastructure Setup](gcp-infrastructure.qmd) and [ERDDAP VM Setup](gcp-erddap-vm.qmd) for the VM, disks, and Terraform configuration. For a new deployment, select the Shared VPC subnet before creating the VM.
 
-| Starting point | Recommended path |
-|---|---|
-| New deployment with Shared VPC available | Create the VM on the approved host-project subnet from the start. Build or connect to the agreed load balancer. |
-| Existing VM on a project-local VPC | Prepare the Shared VPC, then move one VM at a time using the maintenance procedure below. |
-| Existing deployment that must remain private | Keep an internal load balancer if its clients and security requirements call for one. Confirm the network design with the network owner. |
+### 1. Choose the Network and Load Balancer
 
-## What changed at SWFSC
+A project-local VPC belongs to the project that uses it. A Shared VPC lets service projects use subnets managed in a host project. VMs can use internal IP addresses in either design.
 
-A GCP VPC is a private network in either design. A **Shared VPC** lets service projects use subnets owned by a host project. It changes network ownership and access management. The choice of an internal or external load balancer is a separate decision.
-
-| | Original SWFSC design | New SWFSC design |
+| Component | Project-local VPC | Shared VPC |
 |---|---|---|
-| Network | Project-local VPC and subnet | Organization Shared VPC, host-owned subnet |
-| VM address | Internal address on the local subnet | Internal address on the Shared VPC subnet |
-| Entry point | Regional internal managed Application Load Balancer | Global external managed Application Load Balancer |
-| Routing | Existing internal frontends and backends | One public frontend with host and path routing to separate backend services |
-| Network changes | Project network configuration | Host-project network and firewall changes coordinated with the network team |
+| Network and subnet | Managed in the VM's project | Managed in the host project |
+| VM address | Internal address from the local subnet | Internal address from the shared subnet |
+| Network access | Project network permissions | Host-project subnet permissions and service-project permissions |
+| Firewall rules | Managed with the local network | Managed in the host project |
 
-SWFSC wanted the public ERDDAP URLs served through the organization’s shared network and a single public load-balancer entry point. The existing VMs already held datasets and configuration, so the team moved their network interfaces during maintenance windows and retained their disks. The new subnet assigned new internal IPs. The public URL routing and the network-team edge configuration were coordinated separately.
+The choice of load balancer is separate from the choice of VPC. Use an internal load balancer for an internal-only service. The public design in this chapter uses a global external load balancer to terminate HTTPS and route requests to private VM addresses.
 
-This is a deployment pattern, not a requirement to use a public endpoint. A Shared VPC can also serve an internal load balancer, and a project-local VPC can support an external load balancer.
+SWFSC moved existing ERDDAP VMs from a project-local network to the organization's Shared VPC to serve the public URLs through one shared frontend. For a new installation, create the VM on the Shared VPC subnet from the start.
 
-## Ownership and prerequisites
+### 2. Prepare Shared VPC Access
 
-Agree with the network team on the host project, VPC, region, subnet, address capacity, IAM and firewall ownership. The service project must be attached to the host project and the deployer must have permission to use the subnet, commonly `roles/compute.networkUser` on the subnet or host project. Confirm the required service agents and organization policies with the host administrator.
+Ask the network team for the host project ID, VPC name, subnet name, region, and available address range. Confirm that the service project is attached to the host project and that the deployer and required service identities can use the subnet. The host administrator can grant `roles/compute.networkUser` at the subnet or host-project level as appropriate.
+
+Record which team manages each component.
 
 | Component | Typical owner |
 |---|---|
-| Shared VPC, subnet, VPC firewall rules | Host-project network team |
-| ERDDAP VMs, disks, instance groups, backend services | ERDDAP service project |
-| Global frontend, URL map, TLS configuration | Load-balancer owner, coordinated with network team |
-| Public DNS, Akamai properties, origin certificates | DNS and edge/network teams as agreed |
-| VM firewall, Tomcat, ERDDAP settings | ERDDAP operators |
+| Shared VPC, subnet, VPC firewall rules | Network team |
+| ERDDAP VM, disks, instance group, backend service | ERDDAP infrastructure team |
+| Load-balancer frontend, URL map, certificate | Load-balancer owner |
+| Public DNS and any Akamai configuration | DNS and edge teams |
 
-Record actual ownership and Terraform state for each resource. Obtain a host firewall rule for the required backend ports and matching VM tags. If the VM uses UFW, allow the same approved sources locally. IAP SSH and other integrations need their own rules.
+Confirm ownership before adding resources to Terraform. Reference shared resources by their IDs when another configuration manages them.
 
-## Start fresh on Shared VPC
+### 3. Create the VM on the Shared Subnet
 
-In the VM resource, set the host-project subnet explicitly. Replace the placeholders with values provided by the network team.
+In the VM resource from [Cloud Infrastructure Setup](gcp-infrastructure.qmd), replace the network interface with the following block. Set the variables to the values provided by the network team.
 
-~~~{.hcl}
+```{.terraform}
 network_interface {
-  subnetwork         = "projects/HOST_PROJECT/regions/REGION/subnetworks/SUBNET"
-  subnetwork_project = "HOST_PROJECT"
+  subnetwork         = "projects/${var.host_project_id}/regions/${var.region}/subnetworks/${var.subnet_name}"
+  subnetwork_project = var.host_project_id
   nic_type           = "GVNIC"
 }
-~~~
+```
 
-Use the VM and disk setup in [ERDDAP VM Setup](gcp-erddap-vm.qmd). Confirm the machine type supports the selected NIC. Keep the VM without an external IP unless there is a separately approved need. Verify ERDDAP locally before adding the backend.
+Add the corresponding inputs to `variables.tf` if they are not already defined.
 
-## Build the shared frontend
+```{.terraform}
+variable "host_project_id" {
+  type = string
+}
 
-Create one unmanaged instance group per ERDDAP VM or independently routed pool. A single backend service can distribute requests among equivalent replicas. Distinct catalogs need separate backend services so URL routing selects the intended service. Named ports belong to the instance group.
+variable "subnet_name" {
+  type = string
+}
+```
 
-The following Terraform fragments illustrate the service-project resources. They assume the VM already exists and is defined as `google_compute_instance.erddap` in the same configuration. Substitute your resource references and variables. The group must contain VMs on the compatible network and in the selected zone.
+Use the region and zone selected in the infrastructure chapter. Confirm the machine type supports the chosen network interface. Leave the VM without an external IP for this design.
 
-~~~{.hcl}
+Initialize and review the configuration from the Terraform directory.
+
+```{.bash}
+terraform init
+terraform validate
+terraform plan
+```
+
+For a new VM, confirm the plan creates it on the intended subnet. Apply the reviewed plan using the procedure in [Cloud Infrastructure Setup](gcp-infrastructure.qmd). Install and test ERDDAP locally before adding the load balancer.
+
+Check the VM's network from Cloud Shell.
+
+```{.bash}
+gcloud compute instances describe YOUR_VM_NAME \
+  --project=YOUR_SERVICE_PROJECT --zone=YOUR_ZONE \
+  --format='yaml(status,networkInterfaces,tags.items)'
+```
+
+Confirm that the subnet belongs to the host project and that the VM has an internal IP from the approved range.
+
+### 4. Configure Backend Access
+
+For a global external Application Load Balancer with IPv4 VM instance-group backends, arrange firewall access from `35.191.0.0/16` and `130.211.0.0/22` to the required backend ports. ERDDAP normally listens on TCP 8080. Add TCP 80 only if Apache also serves a backend.
+
+Ask the network team to create or confirm the host-project firewall rules. Match the VM's network tags to the rule targets. For example, a rule targeting `allow-port-8080` requires that tag on the VM. A tag alone does not grant access.
+
+If UFW is active, allow the same sources on the VM. Run these commands **on the ERDDAP VM**.
+
+```{.bash}
+sudo ufw status
+
+sudo ufw allow proto tcp from 35.191.0.0/16 to any port 8080
+sudo ufw allow proto tcp from 130.211.0.0/22 to any port 8080
+
+sudo ufw status numbered
+```
+
+For a regional managed load balancer, also allow its proxy-only subnet as described in [ERDDAP VM Setup](gcp-erddap-vm.qmd). Check [Google's firewall guidance](https://docs.cloud.google.com/load-balancing/docs/firewall-rules) for the load-balancer type and backend address family you use.
+
+### 5. Define the Instance Group and Backend
+
+Create an unmanaged instance group for each independently routed ERDDAP service. Equivalent replicas can share a group. Separate catalogs should use separate backend services so the URL map can select the correct service.
+
+The following example assumes the VM is defined as `google_compute_instance.erddap`. Add these resources to `shared_erddap_public_lb.tf`. Replace resource references to match your configuration.
+
+```{.terraform}
 resource "google_compute_instance_group" "erddap" {
   name      = "erddap-group"
   project   = var.project_id
   zone      = var.zone
-  network   = "projects/HOST_PROJECT/global/networks/NETWORK"
+  network   = "projects/${var.host_project_id}/global/networks/YOUR_NETWORK"
   instances = [google_compute_instance.erddap.self_link]
 
   named_port {
@@ -101,142 +146,191 @@ resource "google_compute_backend_service" "erddap" {
     capacity_scaler = 1.0
   }
 }
-~~~
+```
 
-For a global external Application Load Balancer with IPv4 VM instance-group backends, Google documents GFE and health-check sources `35.191.0.0/16` and `130.211.0.0/22`. Allow only the required backend ports from these ranges in the host VPC and in UFW if enabled. A regional managed load balancer also needs its regional proxy-only subnet allowed. Check the current [Google firewall guidance](https://docs.cloud.google.com/load-balancing/docs/firewall-rules) for the selected type and address family.
+Replace `YOUR_NETWORK` with the host VPC name. The named port connects the backend service to the group's port 8080. The health check requests the status page directly from the VM.
 
-Add the global IP, URL map, HTTPS target proxy and forwarding rule through the load-balancer owner's Terraform. The HTTPS proxy needs an appropriate certificate before it can serve a valid TLS connection. HTTP can use a separate port 80 forwarding rule, optionally configured to redirect to HTTPS. See [Google’s Shared VPC load-balancer setup](https://docs.cloud.google.com/load-balancing/docs/https/set-up-global-ext-https-shared-vpc).
+Review the plan before applying. Once the backend exists, check its health from Cloud Shell.
 
-### Route hosts and paths
+```{.bash}
+gcloud compute backend-services get-health YOUR_BACKEND_NAME \
+  --project=YOUR_SERVICE_PROJECT --global
+```
 
-SWFSC uses the following intended routing. The same hostname can have more than one path, and all three hostnames can share one frontend IP.
+Look for `HEALTHY`. If the backend is unhealthy, check the local status page, the group's named port, the health-check path, and both firewall layers.
 
-| Host | Public path | Backend |
-|---|---|---|
-| `upwell.pfeg.noaa.gov` | `/erddap/` | `erd-upwell` |
-| `coastwatch.pfeg.noaa.gov` | `/erddap/` | `erd-erddap` |
-| `coastwatch.pfeg.noaa.gov` | `/wcn/erddap/` | `edge-erddap` |
-| `oceanview.pfeg.noaa.gov` | `/erddap/` | `oceanview-erddap` |
+### 6. Configure HTTPS and URL Routing
 
-Use URL-map host rules and path matchers for this design. The WCN route rewrites `/wcn/erddap/` to the backend’s `/erddap/` and needs compatible public URL generation for links, assets and downloads. Test both the bare path and nested paths. Configure a deliberate default for unmatched hosts and paths. An Apache website or redirect can use a separate backend service on port 80 with its own health check. Preserve the website’s intended redirects and test them separately.
+Create a global address, URL map, HTTPS target proxy, and forwarding rule in the load-balancer owner's configuration. Use a certificate that covers the public hostnames. Coordinate certificate issuance and renewal with the network team before enabling the public route.
 
-### Terraform URL-map example
+The following example uses the backend from Step 5 and an existing Compute Engine SSL certificate ID supplied as `var.ssl_certificate_id`. If your team uses Certificate Manager, follow its certificate-map configuration instead.
 
-This fragment expects backend IDs supplied as variables. The Apache backend is optional and serves website redirects for non-ERDDAP paths. Set a different default if your organization requires unknown hostnames to be rejected or handled elsewhere.
+```{.terraform}
+resource "google_compute_global_address" "erddap" {
+  name    = "erddap-public-ip"
+  project = var.project_id
+}
 
-~~~{.hcl}
-resource "google_compute_url_map" "shared" {
-  name            = "shared-erddap-url-map"
+resource "google_compute_url_map" "erddap" {
+  name            = "erddap-url-map"
   project         = var.project_id
-  default_service = var.website_backend_id
+  default_service = google_compute_backend_service.erddap.id
+}
 
-  host_rule {
-    hosts        = ["upwell.example.org"]
-    path_matcher = "upwell"
-  }
+resource "google_compute_target_https_proxy" "erddap" {
+  name             = "erddap-https-proxy"
+  project          = var.project_id
+  url_map          = google_compute_url_map.erddap.id
+  ssl_certificates = [var.ssl_certificate_id]
+}
 
-  host_rule {
-    hosts        = ["coastwatch.example.org"]
-    path_matcher = "coastwatch"
-  }
+resource "google_compute_global_forwarding_rule" "erddap_https" {
+  name                  = "erddap-https-frontend"
+  project               = var.project_id
+  ip_protocol           = "TCP"
+  port_range            = "443"
+  load_balancing_scheme = "EXTERNAL_MANAGED"
+  target                = google_compute_target_https_proxy.erddap.id
+  ip_address            = google_compute_global_address.erddap.id
+}
+```
 
-  host_rule {
-    hosts        = ["oceanview.example.org"]
-    path_matcher = "oceanview"
-  }
+This example sends requests to one ERDDAP backend. For multiple services, add a backend for each service and use host rules and path matchers to select it.
 
-  path_matcher {
-    name            = "upwell"
-    default_service = var.upwell_backend_id
-  }
+| Example hostname | Path | Service |
+|---|---|---|
+| `upwell.example.org` | `/erddap/` | Upwell |
+| `coastwatch.example.org` | `/erddap/` | Main ERDDAP |
+| `coastwatch.example.org` | `/wcn/erddap/` | WCN |
+| `oceanview.example.org` | `/erddap/` | Oceanview |
 
-  path_matcher {
-    name            = "coastwatch"
-    default_service = var.coastwatch_website_backend_id
+For example, add the following host rule and path matcher inside the URL map when the corresponding backend services exist. Replace the backend references with those in your configuration.
 
-    path_rule {
-      paths   = ["/erddap", "/erddap/*"]
-      service = var.erd_backend_id
-    }
+```{.terraform}
+host_rule {
+  hosts        = ["coastwatch.example.org"]
+  path_matcher = "coastwatch"
+}
 
-    path_rule {
-      paths   = ["/wcn/erddap", "/wcn/erddap/*"]
-      service = var.edge_backend_id
+path_matcher {
+  name            = "coastwatch"
+  default_service = google_compute_backend_service.erd.id
 
-      route_action {
-        url_rewrite {
-          path_prefix_rewrite = "/erddap/"
-        }
+  path_rule {
+    paths   = ["/wcn/erddap", "/wcn/erddap/*"]
+    service = google_compute_backend_service.edge.id
+
+    route_action {
+      url_rewrite {
+        path_prefix_rewrite = "/erddap/"
       }
     }
   }
-
-  path_matcher {
-    name            = "oceanview"
-    default_service = var.oceanview_website_backend_id
-
-    path_rule {
-      paths   = ["/erddap", "/erddap/*"]
-      service = var.oceanview_backend_id
-    }
-  }
 }
-~~~
+```
 
-If the WCN backend receives rewritten requests, ensure its generated public links retain the `/wcn` prefix. Test navigation, dataset URLs and query strings. A forwarded-prefix header alone does not guarantee that the application uses it.
+The WCN rule forwards the matching path to the edge service under `/erddap/`. Configure public URL generation so links retain `/wcn`. Test the bare path, nested pages, and query strings. For an Apache website redirect, see [Optional Website Redirect with Apache](gcp-website-redirect.qmd).
 
+### 7. Check TLS and Client IPs
 
-### HTTPS and Akamai
+Check the certificate and HTTPS proxy before testing the public route. For a Compute Engine managed certificate, inspect its status with:
 
-The TLS certificate covers hostnames, including the three above. Paths do not require separate certificates. If Akamai fronts the Google load balancer, its public edge certificate and the origin certificate are separate TLS connections. Coordinate the origin hostname, SNI, certificate validation and certificate issuance with the network team.
+```{.bash}
+gcloud compute ssl-certificates describe YOUR_CERTIFICATE_NAME \
+  --project=YOUR_SERVICE_PROJECT --global \
+  --format='yaml(managed,expireTime)'
+```
 
-The SWFSC Google-managed certificate was still provisioning with `FAILED_NOT_VISIBLE` while public DNS did not resolve directly to the load balancer. For an Akamai-fronted origin, discuss a supported certificate provisioning method, such as Certificate Manager DNS authorization with a certificate map or an approved self-managed certificate. Confirm the actual certificate and proxy configuration before testing. See [Google’s certificate guidance](https://docs.cloud.google.com/load-balancing/docs/ssl-certificates).
+Confirm the certificate covers the intended hostname and is active. If an edge provider such as Akamai fronts the load balancer, coordinate the origin hostname, TLS validation, and certificate provisioning method with the edge team. Google documents [DNS authorization for managed certificates](https://docs.cloud.google.com/certificate-manager/docs/deploy-google-managed-dns-auth) for deployments that need it.
 
-For heavy ERDDAP use, validate the actual client IP in application logs through the complete production path. Akamai’s trusted client-IP header, Google’s forwarded headers and Tomcat’s trusted-proxy configuration must agree. Google’s `{client_ip_address}` represents the client connecting to Google, which can be an Akamai edge. Overwriting the original client header with that value can defeat per-client ERDDAP limits. Trust forwarded headers only from approved proxies and prevent direct origin access from bypassing the edge. Cloud Armor policies attach to individual backend services, including Apache backends if used. Verify the policy and trusted source ranges on every intended backend.
+ERDDAP uses client IPs for request limits. When an edge provider is present, configure the trusted proxy chain so ERDDAP receives the original client IP. Restrict origin access to approved sources and verify the client address in the ERDDAP log. A Google load-balancer client-IP header can identify the edge proxy when that proxy connects to Google.
 
-## Move an existing VM
+Use Cloud Armor when the network design calls for source restrictions or IP blocking. Attach the policy to each intended backend service and confirm its rules with the network team. See [ERDDAP VM Setup](gcp-erddap-vm.qmd) for Tomcat's forwarded-header configuration.
 
-1. Record the current subnet, IP, disks, tags, service account, instance-group and NEG membership, load-balancer routes, DNS, mounts, and integrations. Confirm backups and recovery access.
-2. Prepare the host subnet, firewall rules, destination group and backend. Identify old traffic paths that will be interrupted. Coordinate the maintenance window and rollback with their owners.
-3. Drain or stop traffic as agreed. Remove the VM from incompatible unmanaged instance groups and NEGs before changing its network. Inspect managed groups separately and use their approved procedure.
-4. Stop the VM if required. Update its Terraform subnet and host-project setting, preserving disks. Review the plan for an in-place change. Stop if it proposes replacement or unrelated changes. Apply only the reviewed changes, then start the VM.
-5. Record the new IP and subnet. Verify mounts, Tomcat, ERDDAP and Apache if used. Add the VM to its destination group and check backend health. Update any IP-dependent integrations and verify network firewall and UFW rules.
-6. Test the intended host and path against the new entry point. Check a real dataset request, generated links and client IP in ERDDAP logs. Verify the full HTTPS and Akamai path with the edge team before cutover.
-7. If rollback is needed, remove incompatible destination memberships, restore the previous subnet and configuration through the approved procedure, and verify the old path. The old internal IP may not be available. Retain old resources until service owners approve retirement.
+### 8. Move an Existing VM
 
-## Verify and hand off
+Skip this step for a new VM created on the Shared VPC subnet. For an existing deployment, move one VM at a time during an agreed maintenance window.
 
-For an authorized pre-cutover test, use the load balancer IP with the intended hostname. This preserves the HTTP host and TLS SNI. The origin must already have a valid certificate and allow the test source. A Cloud Armor allowlist restricted to Akamai will block a direct laptop test.
+#### 8.1 Record the current configuration
 
-~~~{.bash}
-curl --resolve coastwatch.example.org:443:LB_IP \
-  -fsS -o /dev/null -w 'HTTP %{http_code}\n' \
-  https://coastwatch.example.org/erddap/status.html
+From Cloud Shell, record the VM's subnet, internal IP, disks, and tags.
 
-curl --resolve coastwatch.example.org:443:LB_IP \
-  -fsS -o /dev/null -w 'HTTP %{http_code}\n' \
-  https://coastwatch.example.org/wcn/erddap/index.html
-~~~
+```{.bash}
+gcloud compute instances describe YOUR_VM_NAME \
+  --project=YOUR_SERVICE_PROJECT --zone=YOUR_ZONE \
+  --format='yaml(status,networkInterfaces,disks,tags.items)'
 
-When Akamai is in front, use the edge team's staging instructions for an end-to-end test. A direct-origin test cannot establish that Akamai forwarding or client-IP preservation works.
+gcloud compute instance-groups unmanaged list-instances YOUR_OLD_GROUP \
+  --project=YOUR_SERVICE_PROJECT --zone=YOUR_ZONE
+```
 
+Check the backend services and any network endpoint groups (NEGs) that use the VM. Confirm backups and identify integrations that depend on its IP. See [Go-Live Checklist and Recovery Basics](gcp-migration-recovery.qmd) for recovery preparation.
 
-For the SWFSC global backend pattern, these read-only checks show the current configuration. Replace the placeholders before running them.
+#### 8.2 Remove the old membership and stop the VM
 
-~~~{.bash}
-gcloud compute instances describe VM_NAME \
-  --project=SERVICE_PROJECT --zone=ZONE \
+Drain or stop traffic as agreed with the service owner. For an unmanaged group maintained through the command line, remove the VM and stop it.
+
+```{.bash}
+gcloud compute instance-groups unmanaged remove-instances YOUR_OLD_GROUP \
+  --project=YOUR_SERVICE_PROJECT --zone=YOUR_ZONE \
+  --instances=YOUR_VM_NAME
+
+gcloud compute instances stop YOUR_VM_NAME \
+  --project=YOUR_SERVICE_PROJECT --zone=YOUR_ZONE
+```
+
+Remove incompatible NEG membership through its owning configuration before changing the network. If Terraform manages group membership, update that configuration instead. For a managed instance group, use the group's approved migration procedure.
+
+#### 8.3 Update the subnet and start the VM
+
+Update the VM's Terraform network interface using the block in Step 3. Review the plan for changes to the VM and disks. Stop and review any proposed replacement before applying. Apply the approved change using the procedure in [Cloud Infrastructure Setup](gcp-infrastructure.qmd).
+
+Start the VM and record its new address.
+
+```{.bash}
+gcloud compute instances start YOUR_VM_NAME \
+  --project=YOUR_SERVICE_PROJECT --zone=YOUR_ZONE
+
+gcloud compute instances describe YOUR_VM_NAME \
+  --project=YOUR_SERVICE_PROJECT --zone=YOUR_ZONE \
   --format='yaml(status,networkInterfaces,tags.items)'
+```
 
-gcloud compute backend-services get-health BACKEND_NAME \
-  --project=SERVICE_PROJECT --global
+On the VM, check the disk mounts and the local ERDDAP status page. Check Apache if the VM also serves a website.
 
-gcloud compute backend-services describe BACKEND_NAME \
-  --project=SERVICE_PROJECT --global \
-  --format='yaml(name,securityPolicy,customRequestHeaders,backends)'
-~~~
+```{.bash}
+lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINTS
+curl -fsS -o /dev/null -w 'HTTP %{http_code}\n' \
+  http://127.0.0.1:8080/erddap/status.html
+```
 
-A healthy backend confirms the probe can reach the service. Test the public hostname and a real dataset through the intended edge route separately. Health probes can log `unknownIPAddress`; compare a user request with the client’s public IP in ERDDAP logs. Record the result for each backend and confirm who owns DNS, certificate renewal and incident response.
+#### 8.4 Attach the new backend
 
-For site redirects, see [Optional Website Redirect with Apache](gcp-website-redirect.qmd). For recovery, see [Go-Live Checklist and Recovery Basics](gcp-migration-recovery.qmd).
+Add the VM to its destination group using the configuration that owns membership. For an unmanaged group maintained through the command line, run
+
+```{.bash}
+gcloud compute instance-groups unmanaged add-instances YOUR_NEW_GROUP \
+  --project=YOUR_SERVICE_PROJECT --zone=YOUR_ZONE \
+  --instances=YOUR_VM_NAME
+```
+
+Check backend health using the command in Step 5. Verify firewall access and update integrations that use the old IP. Continue to Step 9 to test the public route.
+
+For rollback, remove incompatible destination memberships before restoring the previous network configuration. Confirm the old route works before returning traffic. The previous internal IP may no longer be available.
+
+### 9. Validate the Public Route
+
+When the certificate and backend are ready, test the intended hostname. For an authorized direct-origin test, use the load-balancer IP while retaining the hostname for TLS and HTTP.
+
+```{.bash}
+curl --resolve YOUR_HOSTNAME:443:YOUR_LB_IP \
+  -fsS -o /dev/null -w 'HTTP %{http_code}\n' \
+  https://YOUR_HOSTNAME/erddap/status.html
+```
+
+A source allowlist may restrict direct tests to approved addresses. If Akamai is in front, use the edge team's staging procedure to test the complete route.
+
+Open the ERDDAP index and a dataset page. Confirm that links use the public hostname and correct path prefix. Make a data request and check the ERDDAP log for the client IP. Record the backend health, VM IP, and test results before handing the route to the network team.
+
+For launch and recovery checks, continue to [Go-Live Checklist and Recovery Basics](gcp-migration-recovery.qmd).
 
