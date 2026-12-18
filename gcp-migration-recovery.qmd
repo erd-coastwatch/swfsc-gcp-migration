@@ -2,7 +2,7 @@
 title: "Go-Live Checklist and Recovery Basics"
 ---
 
-Use this short chapter after the ERDDAP VM and public route work, just before directing users to the new service. It contains the minimum launch checks, not a complete disaster-recovery runbook.
+Use this short chapter after the ERDDAP VM and public route work, just before directing users to the new service. For Shared VPC checks and migration rollback, see [Shared VPC and the public ERDDAP load balancer](gcp-shared-vpc.qmd). It contains the minimum launch checks, not a complete disaster-recovery runbook.
 
 Snapshot restoration is not part of a normal initial installation. It becomes relevant when recovering a failed disk, cloning an existing configured system, or replacing a VM while preserving its prior system state.
 

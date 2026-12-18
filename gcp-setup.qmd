@@ -46,7 +46,15 @@ The commands use placeholders such as `YOUR_GCP_PROJECT_ID`. Review and replace 
   </div>
 
   <div class="file-card">
-    <h3>5. Go-Live Checklist and Recovery Basics</h3>
+    <h3>5. Shared VPC and Public Routing</h3>
+    <p>Start on the shared subnet or migrate existing VMs, then configure the load balancer and validate each route.</p>
+    <ul>
+      <li><a href="gcp-shared-vpc.html">Review Shared VPC and load balancing</a></li>
+    </ul>
+  </div>
+
+  <div class="file-card">
+    <h3>6. Go-Live Checklist and Recovery Basics</h3>
     <p>Complete the minimum checks required before launch and understand when snapshots or restoration are needed later.</p>
     <ul>
       <li><a href="gcp-migration-recovery.html">Prepare for production</a></li>

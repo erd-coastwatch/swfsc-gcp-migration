@@ -4,7 +4,7 @@ title: "Optional Website Redirect with Apache"
 
 This optional chapter shows how we added a website entry point to an existing ERDDAP deployment. It uses one Ubuntu VM, one ERDDAP service, and one website hosted on GitHub Pages.
 
-Complete [ERDDAP VM Setup](gcp-erddap-vm.qmd) first. Skip this chapter if your group only needs ERDDAP.
+Complete [ERDDAP VM Setup](gcp-erddap-vm.qmd) first. For a global external load balancer, see [Shared VPC and the public ERDDAP load balancer](gcp-shared-vpc.qmd) for backend routing and firewall differences. Skip this chapter if your group only needs ERDDAP.
 
 ### What This Adds
 

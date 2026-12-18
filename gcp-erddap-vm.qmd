@@ -325,7 +325,7 @@ Restrict `datasetsRegex` to the selected small dataset for the first start. For 
 <datasetsRegex>etopo180</datasetsRegex>
 ```
 
-The installer also adds Tomcat's `RemoteIpValve`, allowing Tomcat to honor the load balancer's forwarded protocol and client-address headers. The user does not need to paste a valve into `server.xml`; verify it only when troubleshooting proxy behavior:
+The installer adds Tomcat's `RemoteIpValve` for forwarded protocol and client-address headers. Review its trusted-proxy settings for your actual proxy chain. Verify the original client IP in ERDDAP logs through the complete public path before launch:
 
 ```{.bash}
 sudo grep -A4 -B1 'RemoteIpValve' \
@@ -378,6 +378,8 @@ curl -fsSI http://YOUR_ERDDAP_INTERNAL_IP:8080/erddap/status.html
 Failure here, after Layer 1 succeeds, points to host or VPC access rather than ERDDAP configuration.
 
 #### Layer 3: load-balancer backend
+
+For a global external Application Load Balancer or a move to a Shared VPC, use [Shared VPC and the public ERDDAP load balancer](gcp-shared-vpc.qmd). The regional example below uses a proxy-only subnet.
 
 ::: {.callout-important}
 This guide assumes the responsible infrastructure team has created or will create the instance group, named port `8080`, backend service, `/erddap/status.html` health check, URL map, HTTPS proxy, certificate, forwarding rule, and DNS or organizational external route. Record which team and Terraform state own each shared component.

@@ -66,7 +66,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
 <link href="./gcp-migration-recovery.html" rel="next">
-<link href="./gcp-erddap-vm.html" rel="prev">
+<link href="./gcp-shared-vpc.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
@@ -185,6 +185,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./gcp-erddap-vm.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">ERDDAP VM Setup</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./gcp-shared-vpc.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Shared VPC and the public ERDDAP load balancer</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -923,7 +928,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>This optional chapter shows how we added a website entry point to an existing ERDDAP deployment. It uses one Ubuntu VM, one ERDDAP service, and one website hosted on GitHub Pages.</p>
-<p>Complete <a href="./gcp-erddap-vm.html">ERDDAP VM Setup</a> first. Skip this chapter if your group only needs ERDDAP.</p>
+<p>Complete <a href="./gcp-erddap-vm.html">ERDDAP VM Setup</a> first. For a global external load balancer, see <a href="./gcp-shared-vpc.html">Shared VPC and the public ERDDAP load balancer</a> for backend routing and firewall differences. Skip this chapter if your group only needs ERDDAP.</p>
 <section id="what-this-adds" class="level3">
 <h3 class="anchored" data-anchor-id="what-this-adds">What This Adds</h3>
 <p>GitHub Pages hosts the website and its assets. Apache runs on the ERDDAP VM and sends website visitors a redirect to GitHub Pages. The load balancer continues sending ERDDAP requests directly to Tomcat.</p>
@@ -1619,8 +1624,8 @@ https://YOUR_HOSTNAME/erddap/status.html</code></pre>
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="./gcp-erddap-vm.html" class="pagination-link" aria-label="ERDDAP VM Setup">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">ERDDAP VM Setup</span></span>
+      <a href="./gcp-shared-vpc.html" class="pagination-link" aria-label="Shared VPC and the public ERDDAP load balancer">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">Shared VPC and the public ERDDAP load balancer</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

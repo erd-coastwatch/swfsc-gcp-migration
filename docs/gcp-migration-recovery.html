@@ -189,6 +189,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./gcp-shared-vpc.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Shared VPC and the public ERDDAP load balancer</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./gcp-website-redirect.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Optional Website Redirect with Apache</span></a>
   </div>
 </li>
@@ -918,7 +923,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Use this short chapter after the ERDDAP VM and public route work, just before directing users to the new service. It contains the minimum launch checks, not a complete disaster-recovery runbook.</p>
+<p>Use this short chapter after the ERDDAP VM and public route work, just before directing users to the new service. For Shared VPC checks and migration rollback, see <a href="./gcp-shared-vpc.html">Shared VPC and the public ERDDAP load balancer</a>. It contains the minimum launch checks, not a complete disaster-recovery runbook.</p>
 <p>Snapshot restoration is not part of a normal initial installation. It becomes relevant when recovering a failed disk, cloning an existing configured system, or replacing a VM while preserving its prior system state.</p>
 <section id="complete-the-go-live-check" class="level3">
 <h3 class="anchored" data-anchor-id="complete-the-go-live-check">1. Complete the Go-Live Check</h3>

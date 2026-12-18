@@ -189,6 +189,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./gcp-shared-vpc.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Shared VPC and the public ERDDAP load balancer</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./gcp-website-redirect.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Optional Website Redirect with Apache</span></a>
   </div>
 </li>
@@ -923,7 +928,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>This chapter shows how to define the GCP resources around ERDDAP with Terraform. Terraform is an infrastructure-as-code tool that supports multiple cloud providers; the examples here use the Google Cloud provider and are therefore GCP-specific.</p>
-<p>The code blocks are sanitized templates. They are not a complete deployment that should be applied unchanged.</p>
+<p>The code blocks are sanitized templates. They are not a complete deployment that should be applied unchanged. For a new Shared VPC deployment, use the host-project subnet and explicit <code>subnetwork_project</code> shown in <a href="./gcp-shared-vpc.html">Shared VPC and the public ERDDAP load balancer</a>.</p>
 <section id="establish-source-and-state-ownership" class="level3">
 <h3 class="anchored" data-anchor-id="establish-source-and-state-ownership">1. Establish Source and State Ownership</h3>
 <p>Keep the deployable Terraform configuration in one controlled Git repository so future maintainers can find its history, owners, and review process. A public documentation repository may contain sanitized examples, while the configuration containing real project names and operational values normally belongs in a private organization repository.</p>

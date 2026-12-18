@@ -68,7 +68,7 @@ When the team also generates data products, processing systems write production-
 | Initial capacity | What memory, boot disk, persistent disk, and cache sizes are justified by the expected catalog? |
 | Data storage | Is a GCS bucket required? Who creates it, owns it, and writes to it? |
 | Identity | Which service account runs the VM, and what is the minimum required IAM? |
-| Networking | Which VPC, subnet, proxy-only subnet, firewall policy, and private address will be used? |
+| Networking | Which VPC and subnet will be used? Is it a Shared VPC? Which firewall rules and private addresses are needed? Regional managed load balancers also require a proxy-only subnet. |
 | Public routing | Who owns the load balancer, health check, certificate, DNS, and external routing? |
 | Infrastructure ownership | Which Terraform state manages each resource? Are shared platform resources intentionally outside this repository? |
 | Recovery | Which disks are protected by snapshot policies, and who tests restoration? |

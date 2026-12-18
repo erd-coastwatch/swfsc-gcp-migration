@@ -4,7 +4,7 @@ title: "Cloud Infrastructure Setup"
 
 This chapter shows how to define the GCP resources around ERDDAP with Terraform. Terraform is an infrastructure-as-code tool that supports multiple cloud providers; the examples here use the Google Cloud provider and are therefore GCP-specific.
 
-The code blocks are sanitized templates. They are not a complete deployment that should be applied unchanged.
+The code blocks are sanitized templates. They are not a complete deployment that should be applied unchanged. For a new Shared VPC deployment, use the host-project subnet and explicit `subnetwork_project` shown in [Shared VPC and the public ERDDAP load balancer](gcp-shared-vpc.qmd).
 
 ### 1. Establish Source and State Ownership
 

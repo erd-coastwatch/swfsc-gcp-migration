@@ -65,7 +65,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./gcp-website-redirect.html" rel="next">
+<link href="./gcp-shared-vpc.html" rel="next">
 <link href="./gcp-vm-access.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -185,6 +185,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./gcp-erddap-vm.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">ERDDAP VM Setup</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./gcp-shared-vpc.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Shared VPC and the public ERDDAP load balancer</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1209,7 +1214,7 @@ Note
 <span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Restrict <code>datasetsRegex</code> to the selected small dataset for the first start. For the validated content package:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode xml code-with-copy"><code class="sourceCode xml"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>&lt;<span class="kw">datasetsRegex</span>&gt;etopo180&lt;/<span class="kw">datasetsRegex</span>&gt;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The installer also adds Tomcat’s <code>RemoteIpValve</code>, allowing Tomcat to honor the load balancer’s forwarded protocol and client-address headers. The user does not need to paste a valve into <code>server.xml</code>; verify it only when troubleshooting proxy behavior:</p>
+<p>The installer adds Tomcat’s <code>RemoteIpValve</code> for forwarded protocol and client-address headers. Review its trusted-proxy settings for your actual proxy chain. Verify the original client IP in ERDDAP logs through the complete public path before launch:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> grep <span class="at">-A4</span> <span class="at">-B1</span> <span class="st">'RemoteIpValve'</span> <span class="dt">\</span></span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  /usr/local/tomcat_erddap/conf/server.xml</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Set configuration ownership and validate the XML:</p>
@@ -1248,6 +1253,7 @@ Note
 </section>
 <section id="layer-3-load-balancer-backend" class="level4">
 <h4 class="anchored" data-anchor-id="layer-3-load-balancer-backend">Layer 3: load-balancer backend</h4>
+<p>For a global external Application Load Balancer or a move to a Shared VPC, use <a href="./gcp-shared-vpc.html">Shared VPC and the public ERDDAP load balancer</a>. The regional example below uses a proxy-only subnet.</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1745,8 +1751,8 @@ Important
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./gcp-website-redirect.html" class="pagination-link" aria-label="Optional Website Redirect with Apache">
-        <span class="nav-page-text"><span class="chapter-title">Optional Website Redirect with Apache</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./gcp-shared-vpc.html" class="pagination-link" aria-label="Shared VPC and the public ERDDAP load balancer">
+        <span class="nav-page-text"><span class="chapter-title">Shared VPC and the public ERDDAP load balancer</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>
